@@ -1,6 +1,7 @@
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.io.File;
+import java.io.InputStream;
 import java.net.URI;
 
 
@@ -18,7 +19,7 @@ public class songList {
 
         songs.add(title);
         songs.add(artist);
-        songs.add(cost);
+        songs.add(cost); 
         songs.add(uri.toString());
 
         songList.add(songs);
@@ -42,24 +43,31 @@ public class songList {
     }
 
     public static void main(String[] args) throws Exception {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Please enter song Title, Artist, Cost, and file location");
+        System.out.println("Working directory: " + System.getProperty("user.dir"));
+        InputStream input = songList.class.getResourceAsStream("/datafile.txt");
         
-        String input = scanner.nextLine();
-        input = input.replace(" ", "");
-        String[] data = input.split(",");
 
-        String songTitle = data[0];
-        String artist = data[1];
-        String cost = data[2];
-        String fileLocation = data[3];
+        if (input == null) {
+            System.out.println("ERROR: datafile.txt not found inside JAR.");
+            return;
+        }
 
-        insertData(songTitle, artist, cost, fileLocation);
+        try (Scanner myReader = new Scanner(input)) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                data = data.replace(" ", "");
+                String[] insertingData = data.split(",");
+
+                String songTitle = insertingData[0];
+                String artist = insertingData[1];
+                String cost = insertingData[2];
+                String fileLocation = insertingData[3];
+
+                insertData(songTitle, artist, cost, fileLocation);
+            }
+        }
 
         printSongs();
 
-        scanner.close();
-
-        
     }
 }
