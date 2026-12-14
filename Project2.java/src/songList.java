@@ -43,8 +43,11 @@ public class songList {
     }
 
     public static void main(String[] args) throws Exception {
+        Scanner scanner = new Scanner(System.in);
+
         System.out.println("Working directory: " + System.getProperty("user.dir"));
         InputStream input = songList.class.getResourceAsStream("/datafile.txt");
+
         
 
         if (input == null) {
@@ -68,6 +71,26 @@ public class songList {
         }
 
         printSongs();
+
+        //  UI for picking payment
+        System.out.println("What the name of the song you wih to buy: ");
+        String songChoice = scanner.nextLine();
+        for (int i = 0; i < songList.size(); i++) {
+            if (songList.get(i).get(0).equalsIgnoreCase(songChoice)) {
+                System.out.println("Would you like to use Coins or Credit?");
+                String paymentChoice = scanner.nextLine();
+                paymentChoice = paymentChoice.toLowerCase();
+
+                if(paymentChoice.equals("coins")) {
+                    System.out.println("CALL COINPAYMENTS");
+                } else if (paymentChoice.equals("credit")) {
+                    System.out.println("CALL CREDITPAYMENTS");
+                } else {
+                    System.out.println("Please enter a valid choice: Either Coins or Credit");
+                }
+                break;
+            }
+        }
 
     }
 }

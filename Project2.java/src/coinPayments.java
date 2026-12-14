@@ -10,4 +10,5 @@ public class coinPayments implements payments {
         // Calculate and dispense change
         return "";
     }
+
 }
