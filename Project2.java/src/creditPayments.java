@@ -1,13 +1,54 @@
+import java.util.Scanner;
+
 public class creditPayments implements payments {
+
+    private balanceBox box;
+    private Scanner scanner;
+    private int amount = 0;
+
+    public creditPayments(balanceBox box, Scanner scanner) {
+        this.box = box;
+        this.scanner = scanner;
+    }
+
+    public int askForPaymentAmount() {
+
+        while(true) {
+            System.out.println("How much money would you like to add? (in cents): ");
+            String input = scanner.nextLine().trim().toLowerCase();
+
+            if (input.equals("exit") || input.equals("e")) {
+                return 0;
+
+            } 
+            try {
+                int enteredAmount = Integer.parseInt(input);
+
+                if (enteredAmount > 0) {
+                    return enteredAmount;
+                }
+            } catch (NumberFormatException e) {
+                // Input was not a valid integer
+            }
+        }
+    }
+
+
     @Override
     public int takePayment() {
         // Handle credit card payments
-        return 0;
+        amount = askForPaymentAmount();
+        
+        return box.addFunds(amount);
     }
 
     @Override
     public String returnFunds() {
         // Return funds to the credit card
-        return "";
+        int remaining = box.getBalance();
+
+        box.deductFunds(remaining);
+
+        return "Returned " + remaining + " cents to your card.";
     }
 }
