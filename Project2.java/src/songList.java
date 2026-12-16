@@ -3,11 +3,14 @@ import java.util.ArrayList;
 import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
+import java.util.Deque;
+import java.util.ArrayDeque;
 
 
 public class songList {
 
-    private static ArrayList<ArrayList<String>> songList = new ArrayList<>(); //   0 = title, 1 = artist, 2 = cost, 3 = local_file_name
+    private static ArrayList<ArrayList<String>> songList = new ArrayList<>(); //   (Song details) 0 = title, 1 = artist, 2 = cost, 3 = local_file_name
+    Deque<String> songQueue = new ArrayDeque<>(); //    song queue
     boolean STATE_payedWithCoins = false;
     boolean STATE_payedWithCredit = false;
 
@@ -57,8 +60,10 @@ public class songList {
         payments paymentCoin = new coinPayments(coinBox, scanner);
         payments paymentCredit = new creditPayments(creditBox, scanner);
 
+        purchaseQueue queue = new purchaseQueue();
+
         while(true) {
-            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l) or exit (exit or e): ");
+            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l), view song queue (queue or q) or exit (exit or e): ");
             String menuChoice = scanner.nextLine().trim().toLowerCase();
 
             if(menuChoice.equals("song")  || menuChoice.equals("s")) { //  SONG PICKER OPTION
@@ -75,6 +80,7 @@ public class songList {
                                 System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
                                 creditBox.deductFunds(songCost);
 
+
                             } else if(coinBox.getBalance() >= songCost && creditBox.getBalance() < songCost) { //   Theres enough coin funds
                                 System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
                                 coinBox.deductFunds(songCost);
@@ -85,10 +91,13 @@ public class songList {
                                 creditBox.deductFunds(creditBox.getBalance());
                                 coinBox.deductFunds(songCost);
                             }
+                            queue.addToQueue(songList.get(row).get(3)); //  Adds song to our queue
                             
                         } else {
                             System.out.println("Not enough funds.");
                         }
+                    } else {
+                        System.out.println("No song by that name");
                     }
                 }
 
@@ -115,9 +124,26 @@ public class songList {
 
             } else if (menuChoice.equals("list") || menuChoice.equals("l")) {
                 printSongs();
-            }
-            
-            else if(menuChoice.equals("exit") || menuChoice.equals("e")) { // QUIT PROGRAM OPTION
+
+
+            } else if (menuChoice.equals("queue") || menuChoice.equals("q")) {
+                System.out.println("Do you wish to view queue (view) or skip to the sext song (next)");
+                while(true) {
+                    String queueChoice = scanner.nextLine().trim().toLowerCase();
+                    if(queueChoice.equals("view")){
+                        queue.printQueue();
+                        break;
+                    } else if (queueChoice.equals("next")) {
+                        queue.nextSong();
+                        break;
+                    } else {
+                        System.out.println("Invalid responce. Please enter View or Next");
+                    }
+                    
+                }
+
+
+            } else if(menuChoice.equals("exit") || menuChoice.equals("e")) { // QUIT PROGRAM OPTION
                 //  Return remaining coins and credit not used
                 if (creditBox.getBalance() > 0) {
                     System.out.println(paymentCredit.returnFunds());
@@ -131,7 +157,7 @@ public class songList {
                 break;
 
             } else {    //  EDGE CASE
-                System.out.println("Please enter a valid choice: Either Song, Add, or Exit");
+                System.out.println("Please enter a valid choice: Either Song, Add, list, Queue or Exit");
             }
 
             //  This will get remaining coins, credit amounts
