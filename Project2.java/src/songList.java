@@ -8,6 +8,8 @@ import java.net.URI;
 public class songList {
 
     private static ArrayList<ArrayList<String>> songList = new ArrayList<>(); //   0 = title, 1 = artist, 2 = cost, 3 = local_file_name
+    boolean STATE_payedWithCoins = false;
+    boolean STATE_payedWithCredit = false;
 
     //  Small method to insert data into our 2d array songList 
     public static void insertData(String title, String artist, String cost, String local_file_name) {
@@ -40,15 +42,116 @@ public class songList {
         for (int i = 0; i < songList.size(); i++) {
             System.out.println(songList.get(i));
         }
+        System.out.println("\n");
+    }
+
+    //*
+    // Basic menu UI (its outside of main to loop easier) 
+    // */
+    public static void menu() {
+        Scanner scanner = new Scanner(System.in);
+
+        balanceBox coinBox = new balanceBox();
+        balanceBox creditBox = new balanceBox();
+
+        payments paymentCoin = new coinPayments(coinBox, scanner);
+        payments paymentCredit = new creditPayments(creditBox, scanner);
+
+        while(true) {
+            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l) or exit (exit or e): ");
+            String menuChoice = scanner.nextLine().trim().toLowerCase();
+
+            if(menuChoice.equals("song")  || menuChoice.equals("s")) { //  SONG PICKER OPTION
+                System.out.println("Whats the name of the song you would like to buy: ");
+                String songChoice = scanner.nextLine().trim();
+                
+                for(int row = 0; row < songList.size(); row++) {
+                    //  Checks if song name entered by user is in songList (case sensitive)
+                    if(songList.get(row).get(0).equals(songChoice)) {
+                        int songCost = Integer.valueOf(songList.get(row).get(2));
+
+                        if(songCost < coinBox.getBalance() + creditBox.getBalance()) { //   song cost < your total balance
+                            if(coinBox.getBalance() < songCost && creditBox.getBalance() >= songCost) { //  Theres enough credit funds
+                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
+                                creditBox.deductFunds(songCost);
+
+                            } else if(coinBox.getBalance() >= songCost && creditBox.getBalance() < songCost) { //   Theres enough coin funds
+                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
+                                coinBox.deductFunds(songCost);
+
+                            } else { // Must deduct from coins and credit. Starting with credit
+                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
+                                songCost = songCost - creditBox.getBalance();
+                                creditBox.deductFunds(creditBox.getBalance());
+                                coinBox.deductFunds(songCost);
+                            }
+                            
+                        } else {
+                            System.out.println("Not enough funds.");
+                        }
+                    }
+                }
+
+            } else if(menuChoice.equals("add")  || menuChoice.equals("a")) { // MONEY ADDER OPTION
+
+                while(true) {
+                    System.out.println("Would you like to use Coins or Credit?");
+                    String paymentChoice = scanner.nextLine().trim().toLowerCase();
+                    
+
+                    if(paymentChoice.equals("coins")) { //  COINS
+                        paymentCoin.takePayment();
+                        break;
+
+                    } else if (paymentChoice.equals("credit")) { // CREDIT
+                        paymentCredit.takePayment();
+                        break;
+
+                    } else { // EDGE CASE
+                        System.out.println("Please enter a valid choice: Either Coins or Credit");
+                    }
+                    break;
+                }
+
+            } else if (menuChoice.equals("list") || menuChoice.equals("l")) {
+                printSongs();
+            }
+            
+            else if(menuChoice.equals("exit") || menuChoice.equals("e")) { // QUIT PROGRAM OPTION
+                //  Return remaining coins and credit not used
+                if (creditBox.getBalance() > 0) {
+                    System.out.println(paymentCredit.returnFunds());
+                }
+
+                if (coinBox.getBalance() > 0) {
+                    System.out.println(paymentCoin.returnFunds());
+                }
+
+                System.out.println("Thank you. Come again!");
+                break;
+
+            } else {    //  EDGE CASE
+                System.out.println("Please enter a valid choice: Either Song, Add, or Exit");
+            }
+
+            //  This will get remaining coins, credit amounts
+            System.out.println("\n");
+            System.out.println("Coin balance: " + coinBox.getBalance());
+            System.out.println("Credit balance: " + creditBox.getBalance());
+            System.out.println("Total balance: " + (coinBox.getBalance() + creditBox.getBalance()));
+        }
     }
 
     public static void main(String[] args) throws Exception {
+        Scanner scanner = new Scanner(System.in);
+
         System.out.println("Working directory: " + System.getProperty("user.dir"));
         InputStream input = songList.class.getResourceAsStream("/datafile.txt");
-        
+
 
         if (input == null) {
             System.out.println("ERROR: datafile.txt not found inside JAR.");
+            scanner.close();
             return;
         }
 
@@ -69,5 +172,8 @@ public class songList {
 
         printSongs();
 
+        menu();
+        
+        scanner.close();
     }
 }
