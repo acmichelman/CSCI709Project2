@@ -24,6 +24,10 @@ public class coinPayments implements payments {
         this.scanner = scanner;
     }
 
+    /**
+    ** goes through syring and adds total cash up
+    **@return total amount of money added to total
+    */
     public int changeValue() {
         int total = 0;
 
@@ -34,6 +38,11 @@ public class coinPayments implements payments {
         return total;
     }
 
+    /**
+    ** any coin added gets put into machine coin holder for returning when program ends
+    **@param type of coin (penny, dime, ect)
+    **@return 0 to end
+    */
     public int acceptCoin(char coinType) {
         coinType = Character.toLowerCase(coinType);
 
@@ -48,7 +57,11 @@ public class coinPayments implements payments {
         return 0;
     }
 
-    //  Our UI asking user to input coins until they are done
+    
+    /**
+    ** Our UI asking user to input coins until they are done
+    **@return total balance of money 
+    */
     public int askForPaymentAmount() {
         int total = 0;
 
@@ -92,7 +105,12 @@ public class coinPayments implements payments {
         return box.addFunds(inserted);
     }
 
-    //  goes through coins currently inserted in machine and dispences to give change
+    
+    /**
+    ** goes through coins currently inserted in machine and dispences to give change
+    **@param coins being removed
+    **@return sayiong whats been removed
+    */
     public String dispenseChange(int cents) {
         int originalCents = cents;
         String result = "";

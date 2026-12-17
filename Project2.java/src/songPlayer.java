@@ -12,6 +12,7 @@ public class songPlayer {
         this.queue = queue;
     }
 
+    //  initalizes javaFX and plays first song in queue
     public void playSong() {
         if (mediaPlayer != null) {
             mediaPlayer.dispose();
@@ -27,20 +28,23 @@ public class songPlayer {
         Media media = new Media(songURL);
         mediaPlayer = new MediaPlayer(media);
 
-        mediaPlayer.setOnEndOfMedia(() -> {queue.nextSong(); playSong();});
+        mediaPlayer.setOnEndOfMedia(() -> {queue.nextSong(); playSong();});//   when song ends play next song in queue
  
         mediaPlayer.play();
         
     }
 
+    //  pause song
     public void pauseSong() {
         mediaPlayer.pause();
     }
 
+    //  resume song
     public void resumeSong() {
         mediaPlayer.play();
     }
 
+    //  stop song
     public void stopSong() {
         mediaPlayer.stop();
     }
