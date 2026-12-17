@@ -4,13 +4,18 @@ public class creditPayments implements payments {
 
     private balanceBox box;
     private Scanner scanner;
-    private int amount = 0;
+    private int amount = 0; //  amount of money added to credit balanceBox
 
+    //  constructor
     public creditPayments(balanceBox box, Scanner scanner) {
         this.box = box;
         this.scanner = scanner;
     }
 
+    /**
+    ** asks user how much money they would like to add in credit
+    **@return amount of money user entered
+    */
     public int askForPaymentAmount() {
 
         while(true) {

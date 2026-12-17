@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.util.Deque;
 import java.util.ArrayDeque;
+import javafx.application.Platform;
 
 
 public class songList {
@@ -14,7 +15,14 @@ public class songList {
     boolean STATE_payedWithCoins = false;
     boolean STATE_payedWithCredit = false;
 
-    //  Small method to insert data into our 2d array songList 
+    //  
+    /**
+    ** Small method to insert data into our 2d array songList 
+    **@param title of song
+    **@param song artist
+    **@param cost of song
+    **@param song location from datafile.txt
+    */
     public static void insertData(String title, String artist, String cost, String local_file_name) {
         ArrayList<String> songs = new ArrayList<>();
 
@@ -31,7 +39,11 @@ public class songList {
 
     }
 
-    //  converts file name (string) to URI format 
+    /**
+    ** converts file name (string) to URI format 
+    **@param index in arrayList to get string of file location
+    **@return string converted to URI format
+    */
     public static URI getURI(int index) {
         String fileLocation = songList.get(index).get(3);
 
@@ -48,9 +60,9 @@ public class songList {
         System.out.println("\n");
     }
 
-    //*
-    // Basic menu UI (its outside of main to loop easier) 
-    // */
+    /**
+    ** Our UI menu allowing user to buy songs, add money (coins, credit), get song list, view song queue (can view queue or skip to next song), play songs, (play, pause, resume, stop, or skip songs), or exit menu
+    */
     public static void menu() {
         Scanner scanner = new Scanner(System.in);
 
@@ -62,8 +74,10 @@ public class songList {
 
         purchaseQueue queue = new purchaseQueue();
 
+        songPlayer player = new songPlayer(queue);
+
         while(true) {
-            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l), view song queue (queue or q) or exit (exit or e): ");
+            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l), view song queue (queue or q), play songs (play or p) or exit (exit or e): ");
             String menuChoice = scanner.nextLine().trim().toLowerCase();
 
             if(menuChoice.equals("song")  || menuChoice.equals("s")) { //  SONG PICKER OPTION
@@ -96,9 +110,9 @@ public class songList {
                         } else {
                             System.out.println("Not enough funds.");
                         }
-                    } else {
-                        System.out.println("No song by that name");
-                    }
+                        
+                    } 
+                    
                 }
 
             } else if(menuChoice.equals("add")  || menuChoice.equals("a")) { // MONEY ADDER OPTION
@@ -126,6 +140,7 @@ public class songList {
                 printSongs();
 
 
+                // view queue of songs
             } else if (menuChoice.equals("queue") || menuChoice.equals("q")) {
                 System.out.println("Do you wish to view queue (view) or skip to the sext song (next)");
                 while(true) {
@@ -142,6 +157,34 @@ public class songList {
                     
                 }
 
+                //  Play songs audiobally 
+            } else if (menuChoice.equals("play") || menuChoice.equals("p")) {
+                System.out.println("Would you like to 'play', 'pause', 'resume', 'stop', or 'skip'");
+                while(true) {
+                    String playBackChoice = scanner.nextLine().trim().toLowerCase();
+                    if(playBackChoice.equals("play")) {
+                        player.playSong();
+                        break;
+                    } else if(playBackChoice.equals("pause")) {
+
+                        break;
+                    } else if(playBackChoice.equals("resume")) {
+
+                        break;
+                    } else if(playBackChoice.equals("stop")) {
+
+                        break;
+                    } else if(playBackChoice.equals("stop")) {
+
+                        break;
+                    } else if(playBackChoice.equals("skip")) {
+
+                        break;
+                    } else {
+                        System.out.println("Invalid responce please enter 'play', 'pause', 'resume', 'stop', or 'skip'");
+                    }
+                }
+
 
             } else if(menuChoice.equals("exit") || menuChoice.equals("e")) { // QUIT PROGRAM OPTION
                 //  Return remaining coins and credit not used
@@ -154,10 +197,12 @@ public class songList {
                 }
 
                 System.out.println("Thank you. Come again!");
+                player.stopSong();
+                Platform.exit();
                 break;
 
             } else {    //  EDGE CASE
-                System.out.println("Please enter a valid choice: Either Song, Add, list, Queue or Exit");
+                System.out.println("Please enter a valid choice: Either Song, Add, list, Queue, Play or Exit");
             }
 
             //  This will get remaining coins, credit amounts
@@ -168,7 +213,9 @@ public class songList {
         }
     }
 
+    
     public static void main(String[] args) throws Exception {
+        Platform.startup(() -> {}); //  initalizing javaFX
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Working directory: " + System.getProperty("user.dir"));
@@ -181,6 +228,7 @@ public class songList {
             return;
         }
 
+        //  gets contents from dataFile.txt
         try (Scanner myReader = new Scanner(input)) {
             while (myReader.hasNextLine()) {
                 String data = myReader.nextLine();

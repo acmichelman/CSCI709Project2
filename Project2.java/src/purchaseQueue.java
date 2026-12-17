@@ -6,7 +6,7 @@ public class purchaseQueue {
 
     //  Add song to queue
     public void addToQueue(String songAdded) {
-        songQueue.add(songAdded + "\n");
+        songQueue.add(songAdded);
     }
 
     //  Skip to next song in queue
@@ -14,8 +14,19 @@ public class purchaseQueue {
         System.out.println(songQueue.pollFirst());
     }
 
+    //  Removes song next in line
     public void removeNextSong() {
         System.out.println(songQueue.pollFirst() + "removed");
+    }
+
+    //  Gets first song in queue
+    public String getFirst() {
+        return songQueue.peekFirst();
+    }
+
+    //  Checks if queue is empty
+    public boolean queueEmpty() {
+        return songQueue.isEmpty();
     }
 
     //  Prints all elements in queue
