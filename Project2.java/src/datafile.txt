@@ -1,5 +1,5 @@
-Otherside, Red Hot Chili Peppers, 20, Project2.java/musicFolder/Otherside.mp3
-Mother, Danzig, 25, Project2.java/musicFolder/Mother.mp3
-Paranoid, Black Sabbath, 30, Project2.java/musicFolder/Paranoid.mp3
-FourSticks, Led Zeppelin, 15, Project2.java/musicFolder/FourSticks.mp3
-Rooster, Alice in Chains, 20, Project2.java/musicFolder/Rooster.mp3
+Otherside, Red Hot Chili Peppers, 20, ../musicFolder/Otherside.mp3
+Mother, Danzig, 25, ../musicFolder/Mother.mp3
+Paranoid, Black Sabbath, 30, ../musicFolder/Paranoid.mp3
+FourSticks, Led Zeppelin, 15, ../musicFolder/FourSticks.mp3
+Rooster, Alice in Chains, 20, ../musicFolder/Rooster.mp3
