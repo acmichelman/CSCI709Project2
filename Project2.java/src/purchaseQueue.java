@@ -14,6 +14,7 @@ public class purchaseQueue {
         System.out.println(songQueue.pollFirst());
     }
 
+    //  Removes song next in line
     public void removeNextSong() {
         System.out.println(songQueue.pollFirst() + "removed");
     }

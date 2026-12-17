@@ -96,6 +96,7 @@ public class songList {
                         } else {
                             System.out.println("Not enough funds.");
                         }
+                        
                     } else {
                         System.out.println("No song by that name");
                     }
