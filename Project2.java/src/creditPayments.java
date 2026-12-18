@@ -12,6 +12,11 @@ public class creditPayments implements payments {
         this.scanner = scanner;
     }
 
+    //  getter
+    public int getBalance() {
+        return box.getBalance();
+    }
+
     /**
     ** asks user how much money they would like to add in credit
     **@return amount of money user entered
@@ -45,6 +50,15 @@ public class creditPayments implements payments {
         amount = askForPaymentAmount();
         
         return box.addFunds(amount);
+    }
+
+    public int takePayment(int insertedAmount) {
+        // Handle credit card payments
+        amount += insertedAmount;
+
+        box.addFunds(insertedAmount);
+        
+        return box.getBalance();
     }
 
     @Override

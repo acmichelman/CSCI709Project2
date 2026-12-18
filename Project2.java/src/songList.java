@@ -6,12 +6,21 @@ import java.net.URI;
 import java.util.Deque;
 import java.util.ArrayDeque;
 import javafx.application.Platform;
+import java.util.Comparator;
 
 
 public class songList {
 
     private static ArrayList<ArrayList<String>> songList = new ArrayList<>(); //   (Song details) 0 = title, 1 = artist, 2 = cost, 3 = local_file_name
     Deque<String> songQueue = new ArrayDeque<>(); //    song queue
+
+    private static Scanner scanner = new Scanner(System.in);
+    private static balanceBox coinBox = new balanceBox();
+    private static balanceBox creditBox = new balanceBox();
+    private static coinPayments paymentCoin = new coinPayments(coinBox, scanner);
+    private static creditPayments paymentCredit = new creditPayments(coinBox, scanner);
+    //payments paymentCredit = new creditPayments(creditBox, scanner);
+
     boolean STATE_payedWithCoins = false;
     boolean STATE_payedWithCredit = false;
 
@@ -60,17 +69,66 @@ public class songList {
         System.out.println("\n");
     }
 
+    //  song list getter
+    public static ArrayList<ArrayList<String>> getSongs() {
+        return songList;
+    }
+
+    //  insert coin getter
+    public static int insertCoin(char coin) {
+        return paymentCoin.takePayment(coin);
+    }
+
+    //  insert credit getter
+    public static int insertCredit(int amount) {
+        return paymentCredit.takePayment(amount);
+    }
+
+    //  getter for coin balanceBox
+    public static int getCoinBalance() {
+        return coinBox.getBalance();
+    }
+
+    //  getter for credit balanceBox
+    public static int getCreditBalance() {
+        return paymentCredit.getBalance();
+    }
+
+    //  getter for both balanceBoxs
+    public static int getTotalBalance() {
+        return coinBox.getBalance() + creditBox.getBalance();
+    }
+
+    //  deduct coin funs helper
+    public static int duductCoinBalance(int cost) {
+        return coinBox.deductFunds(cost);
+    }
+
+    //  deduct coin funs helper
+    public static int duductCreditBalance(int cost) {
+        return creditBox.deductFunds(cost);
+    }
+
+    //  sort song list by song name
+    public static void sortSongsByName() {
+        songList.sort(Comparator.comparing(song -> song.get(0)));
+    }
+
+    //  sort song list by artist
+    public static void sortSongsByArtists() {
+        songList.sort(Comparator.comparing(song -> song.get(1)));
+    }
+
     /**
     ** Our UI menu allowing user to buy songs, add money (coins, credit), get song list, view song queue (can view queue or skip to next song), play songs, (play, pause, resume, stop, or skip songs), or exit menu
     */
     public static void menu() {
         Scanner scanner = new Scanner(System.in);
 
-        balanceBox coinBox = new balanceBox();
-        balanceBox creditBox = new balanceBox();
+        //balanceBox coinBox = new balanceBox();
+        //balanceBox creditBox = new balanceBox();
 
-        payments paymentCoin = new coinPayments(coinBox, scanner);
-        payments paymentCredit = new creditPayments(creditBox, scanner);
+
 
         purchaseQueue queue = new purchaseQueue();
 
@@ -215,7 +273,7 @@ public class songList {
 
     
     public static void main(String[] args) throws Exception {
-        Platform.startup(() -> {}); //  initalizing javaFX
+        //Platform.startup(() -> {}); //  initalizing javaFX
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Working directory: " + System.getProperty("user.dir"));
@@ -245,8 +303,10 @@ public class songList {
         }
 
         printSongs();
-
+        Platform.startup(() -> {graphicInterface.startScreen();});
         menu();
+
+        
         
         scanner.close();
     }

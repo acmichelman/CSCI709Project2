@@ -63,6 +63,16 @@ public class coinPayments implements payments {
     **@return total balance of money 
     */
     public int askForPaymentAmount() {
+        
+        return 0;
+    }
+   /** 
+    public int askForPaymentAmount() {
+        
+        return acceptCoin(coin);
+    }
+   
+    public int askForPaymentAmount() {
         int total = 0;
 
         System.out.println(
@@ -95,13 +105,21 @@ public class coinPayments implements payments {
 
         return total;
     }
-
+    */
     @Override
-    public int takePayment() { // Handle credit card payments
+    public int takePayment() { // Handle coin card payments
         int inserted = askForPaymentAmount();
 
         amount += inserted;
 
+        return box.addFunds(inserted);
+    }
+
+    public int takePayment(char coin) { // Handle coin card payments
+        int inserted = acceptCoin(coin);
+
+        amount += inserted;
+        
         return box.addFunds(inserted);
     }
 

@@ -1,0 +1,308 @@
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
+import java.util.ArrayList;
+
+public class graphicInterface {
+
+    private static coinPayments paymentCoin;
+
+    //  Inital start up of GUI
+    public static void startScreen() {
+        
+        Stage stage = new Stage();
+
+        stage.setTitle("Jukebox");
+
+        mainScreen(stage);
+
+        stage.show();
+    }
+
+    //  Displays main menu giving options to traverse to, Song buyer, Money adder
+    public static void mainScreen(Stage stage) {
+        Label title = new Label("Jukebox");
+        Label balance = new Label("Current Money: " + songList.getTotalBalance());
+
+        Button buySong = new Button("Buy Song");
+        Button addMoney = new Button("Add Money");
+        Button songQueue = new Button("Song Queue");
+        Button playMusic = new Button("Play Music");
+        Button exit = new Button("Exit");
+
+        // add button functionallity here
+        buySong.setOnAction(e -> buySongScreen(stage)); //  Buy song functionallity
+        addMoney.setOnAction(e -> addMoneyScreen(stage)); //    add money functionallity
+        exit.setOnAction(e -> {stage.close(); Platform.exit();});
+
+        //  END button functionallity
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        layout.getChildren().addAll( // Display song buttons
+            title, balance, buySong, addMoney, songQueue, playMusic, exit
+        );
+
+        //  Start scene (creat window)
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    //  is used so we can sort by song name and artist by refreshing method
+    public static VBox displaySongs(Label balanceLable, Label boughtSongLabel) {
+
+
+        //  Dynamic placing of songs -------------------------
+        //  Container for all songs
+        VBox songContainer = new VBox(10);
+        songContainer.setPadding(new Insets(10));
+
+        for(ArrayList<String> song : songList.getSongs()) { //  need getter
+            Label songName = new Label(song.get(0));
+            Label artistName = new Label(song.get(1));
+            Label cost = new Label(song.get(2) + " cents");
+            
+
+            Button buyButton = new Button("Buy");
+
+            //  Column width
+            songName.setPrefWidth(110);
+            artistName.setPrefWidth(140);
+            cost.setPrefWidth(65);
+
+            //  Buy button functionality*+*+*+*+*+*+*+*+*
+            buyButton.setOnAction(e -> {
+                
+                int songCost = Integer.parseInt(song.get(2));
+                if(songCost < songList.getTotalBalance()) {
+                    if(songList.getCoinBalance() < songCost && songList.getCreditBalance() >= songCost) { //    check if you have enough credit
+                        songList.duductCreditBalance(songCost);
+
+                    } else if(songList.getCoinBalance() >= songCost && songList.getCreditBalance() < songCost) { // check if you have enough coins
+                        songList.duductCoinBalance(songCost);
+
+                    } else { // first subtract from credit then coins
+                        songCost = songCost - songList.getCreditBalance();
+                        songList.duductCreditBalance(songList.getCreditBalance());
+                        songList.duductCoinBalance(songCost);
+                    }
+
+                    boughtSongLabel.setText("You purchased " + song.get(0) + " for " + song.get(2) + " cents");
+
+                } else {
+                    boughtSongLabel.setText("Not enough money");
+                }
+
+                //  update the displayed balance
+                balanceLable.setText("Balance: " + songList.getTotalBalance() + " cents");
+            });
+            HBox songRow = new HBox(10);
+            songRow.setAlignment(Pos.CENTER_LEFT);
+
+            songRow.getChildren().addAll(
+                songName, artistName, cost, buyButton
+            );
+
+            songContainer.getChildren().add(songRow);
+        }
+
+        //  Allow scrolling through songs
+        return songContainer;
+
+        //  END Dynamic placing of songs -------------------------
+        
+    }
+
+    public static void buySongScreen(Stage stage) {
+        Label whichSongToBuyLabel = new Label("Which song would you like to buy");
+        Label balanceLable = new Label("Balance: " + songList.getTotalBalance() + " cents");
+        Label boughtSongLabel = new Label();
+
+        Button sortByArtistButton = new Button("Sort By Artist");
+        Button sortBySongButton = new Button("Sort By Song");
+        Button backButton = new Button("Back");
+
+        //  display songs inside ScrollPane
+        ScrollPane scrollPane = new ScrollPane(
+            displaySongs(balanceLable, boughtSongLabel)
+        );
+        scrollPane.setFitToWidth(true);
+
+        backButton.setOnAction(e -> mainScreen(stage));
+
+        //  sort by artit button
+        sortByArtistButton.setOnAction(e -> {
+            songList.sortSongsByArtists(); 
+            scrollPane.setContent(displaySongs(balanceLable, boughtSongLabel));
+        });
+
+        //sort by song button
+        sortBySongButton.setOnAction(e -> {
+            songList.sortSongsByName(); 
+            scrollPane.setContent(displaySongs(balanceLable, boughtSongLabel));
+        });
+
+        //  sort song name, artist buttons
+        HBox sortButtons = new HBox(15);
+        sortButtons.setAlignment(Pos.CENTER);
+        sortButtons.getChildren().addAll(
+            sortByArtistButton, sortBySongButton
+        );
+
+        //  set vertical dimensions
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(10));
+
+        layout.getChildren().addAll(
+            whichSongToBuyLabel, balanceLable, sortButtons, scrollPane, boughtSongLabel, backButton
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    public static void addCoins(Stage stage) {
+        Label title = new Label("Please enter coins");
+        Label balance = new Label("Amount inserted: " + songList.getCoinBalance() + " cents");
+
+        Button pennyButton = new Button("Penny");
+        Button nickelButton = new Button("Nickel");
+        Button dimeButton = new Button("Dime");
+        Button quarterButton = new Button("Quarter");
+        Button halfDollarButton = new Button("Half-Dollar Coin");
+        Button goldDollarCoiButton = new Button("Gold-Dollar Coin");
+        Button backButton = new Button("Back");
+
+        pennyButton.setOnAction(e -> {
+            songList.insertCoin('p'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        nickelButton.setOnAction(e -> {
+            songList.insertCoin('n'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        dimeButton.setOnAction(e -> {
+            songList.insertCoin('n'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        quarterButton.setOnAction(e -> {
+            songList.insertCoin('q'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        halfDollarButton.setOnAction(e -> {
+            songList.insertCoin('h'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        goldDollarCoiButton.setOnAction(e -> {
+            songList.insertCoin('g'); 
+            balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
+        });
+        backButton.setOnAction(e -> mainScreen(stage));
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        layout.getChildren().addAll(
+            title, balance, pennyButton, nickelButton, dimeButton, quarterButton, halfDollarButton, goldDollarCoiButton, backButton
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    public static void addCredit(Stage stage) {
+        Label title = new Label("How much money would you like to enter Via credit");
+        Label balance = new Label("Current amount: " + songList.getCreditBalance() + " cents");
+
+        TextField numberField = new TextField();
+        numberField.setPromptText("Enter an amount");
+
+        Button enterButton = new Button("Enter");
+        Button backButton = new Button("Back");
+
+        //  Reject any change that isnt a digits (0-9)
+        numberField.setTextFormatter(new TextFormatter<>(change -> {
+            if (change.getControlNewText().matches("\\d*")) {
+                return change;
+            }
+            return null; // reject the input
+        }));
+
+        enterButton.setOnAction(e -> {
+            if (!numberField.getText().isEmpty()) {
+                int amount = Integer.parseInt(numberField.getText());
+
+                songList.insertCredit(amount);
+
+                System.out.println(songList.getCreditBalance());
+
+                balance.setText("Current amount: " 
+                    + songList.getCreditBalance() + " cents");
+
+                numberField.clear();
+            }
+
+        });
+
+        backButton.setOnAction(e -> mainScreen(stage));
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        layout.getChildren().addAll(
+            title, balance, numberField, enterButton, backButton
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+
+    public static void addMoneyScreen(Stage stage) {
+        Label title = new Label("Select Payment Method");
+
+        //  buttons
+        Button coins = new Button("Add Coins");
+        Button credit = new Button("Add Credit");
+        Button back = new Button("Back");
+
+        //  functionallity coins
+        coins.setOnAction(e -> {
+            System.out.println("Adding coins");
+            addCoins(stage);
+        });
+
+        //  functionallity credit
+        credit.setOnAction(e -> {
+            System.out.println("Adding credit");
+            addCredit(stage);
+        });
+
+        //  back to main menu
+        back.setOnAction(e -> mainScreen(stage));
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        //  add displays
+        layout.getChildren().addAll(
+            title, coins, credit, back
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+}
