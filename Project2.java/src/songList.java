@@ -205,7 +205,6 @@ public class songList {
 
     
     public static void main(String[] args) throws Exception {
-        //Platform.startup(() -> {}); //  initalizing javaFX
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Working directory: " + System.getProperty("user.dir"));
@@ -236,9 +235,6 @@ public class songList {
 
         printSongs();
         Platform.startup(() -> {graphicInterface.startScreen();});
-        
-
-        
         
         scanner.close();
     }
