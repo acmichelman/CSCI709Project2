@@ -388,38 +388,159 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
-    public static void musicPlayerScreen(Stage stage) {
-        Label currentSongNameLabel = new Label();
-        Label currentArtistNamLabel = new Label();
+    //  refreshes song/ artist title on song player screen when skipping/ stopping/ 
+    public static void refreshCurrentSong(Label songName, Label artistName) {
+        ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
 
-        Button stopButton = new Button("Skip");
-        Button pausePlayButton = new Button();
+        if (songs.isEmpty()) {
+            songName.setText("No songs in queue");
+            artistName.setText("");
+        } else {
+            songName.setText(songs.get(0).get(0));
+            artistName.setText("By " + songs.get(0).get(1));
+        }
+    }
+
+    public static void musicPlayerScreen(Stage stage) {
+        ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
+
+        Label currentSongNameLabel = new Label();
+        Label currentArtistNameLabel = new Label();
+
+        Button stopButton = new Button("Stop");
+        Button pausePlayButton = new Button(songList.isPlaying() ? "Pause" : "Play"); //    check if song playing to set play/ pause
         Button skipButton = new Button("Skip");
         Button songQueueButton = new Button("Song Queue");
         Button backButton = new Button("Back");
 
         backButton.setOnAction(e -> mainScreen(stage));
+        songQueueButton.setOnAction(e -> currentJukeboxQueue(stage));
 
+        refreshCurrentSong(currentSongNameLabel, currentArtistNameLabel);// refresh is song is playing or not
+
+        //  Checking if any songs in queue
         if(songList.viewSongQueue().isEmpty()) {
-            currentSongNameLabel = new Label("No songs in queue");
+            currentSongNameLabel.setText("No songs in queue");
+        } else {    //  if in queue display names
+            currentSongNameLabel.setText(songs.get(0).get(0)); //           first song in queue getting song name
+            currentArtistNameLabel.setText("By " + songs.get(0).get(1)); // getting artist name
         }
 
-        currentSongNameLabel.setPrefWidth(110);
-        currentArtistNamLabel.setPrefWidth(140);
+        //  Stop song
+        stopButton.setOnAction(e -> {
+            songList.stopSong();
+            //  Checking if any songs in queue
+            pausePlayButton.setText("Play");
+            refreshCurrentSong(currentSongNameLabel, currentArtistNameLabel);
+        });
 
+        //  Plays or pauses song button
+        pausePlayButton.setOnAction(e -> { //   need to check if song is playing to properly display (play, pause)
+            if (songList.isPlaying()) {
+                songList.pauseSong();
+                pausePlayButton.setText("Play");
+
+            } else if (songList.isPaused()) {
+                songList.resumeSong();
+                pausePlayButton.setText("Pause");
+
+            } else if (!songList.viewSongQueue().isEmpty()) {
+                songList.playSong();
+                pausePlayButton.setText("Pause");
+            }
+        });
+
+        //  skip button
+        skipButton.setOnAction(e -> {
+            songList.skipSong();
+            songList.playSong();
+            //  Checking if any songs in queue
+
+            refreshCurrentSong(currentSongNameLabel, currentArtistNameLabel);
+
+            if(songList.viewSongQueue().isEmpty()) {
+                pausePlayButton.setText("Play");
+            } else {    //  if in queue display names
+                pausePlayButton.setText("Pause");
+            }
+        });
+
+        //  SONG/ ARTIST NAME
+        HBox currentNameAndArtist = new HBox(10);
+        currentNameAndArtist.setAlignment(Pos.CENTER);
+
+        currentNameAndArtist.getChildren().addAll( //   Song name and Artist Name grouped together
+            currentSongNameLabel, currentArtistNameLabel
+        );
+        //  END SONG/ ARTIST NAME
+
+        //  STOP, PLAY, PAUSE, SKIP
         HBox stopPlayPauseNext = new HBox(10);
         stopPlayPauseNext.setAlignment(Pos.CENTER);
 
-        stopPlayPauseNext.getChildren().addAll(
+        stopPlayPauseNext.getChildren().addAll( //  stop, play, skip buttons grouped together
             stopButton, pausePlayButton, skipButton
         );
+        //  END STOP, PLAY, PAUSE, SKIP
 
         VBox layout = new VBox(15);
         layout.setAlignment(Pos.CENTER);
 
-        //  add displays
+        //  displays each item on screen
         layout.getChildren().addAll(
-            currentSongNameLabel, currentArtistNamLabel, stopPlayPauseNext, songQueueButton, backButton
+            currentSongNameLabel, currentArtistNameLabel, stopPlayPauseNext, songQueueButton, backButton
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    public static void currentJukeboxQueue(Stage stage) {
+        ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
+
+        Label songsInQueue = new Label("Songs in Queue");
+        Label enqueueSongToFrontLabel = new Label("You can move a song to the front for 10 cents");
+        Label songQueuLabel = new Label("");
+        Label haveBeenChargedForSkippingLabel = new Label("");
+
+        Button backButton = new Button("Back");
+
+        VBox songContainer = new VBox(10);
+
+        if(songs.isEmpty() ){ //    if queue is empty tell user it is
+            songQueuLabel.setText("Your song queue is empty");
+
+        } else { // if queue not empty print out each song in queue (song name/ artist name)
+            for(ArrayList<String> song : songs) {
+                Label songName = new Label(song.get(0));
+                Label artistName = new Label(song.get(1));
+
+                Button moveSongToBackButton = new Button("Send back");
+                Button moveSongToFrontButton = new Button("Play next");
+                
+                songName.setPrefWidth(110);
+                artistName.setPrefWidth(140);
+
+                HBox songRow = new HBox(10);
+                songRow.setAlignment(Pos.CENTER);
+
+                songRow.getChildren().addAll(
+                    songName, artistName, moveSongToBackButton, moveSongToFrontButton
+                );
+
+                songContainer.getChildren().add(songRow);
+            } 
+            
+        }
+
+        backButton.setOnAction(e -> musicPlayerScreen(stage));
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        //  displays each item on screen
+        layout.getChildren().addAll(
+            songsInQueue, songQueuLabel, enqueueSongToFrontLabel, songContainer, backButton
         );
 
         Scene scene = new Scene(layout, 450, 500);

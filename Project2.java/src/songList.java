@@ -20,6 +20,7 @@ public class songList {
     private static balanceBox creditBox = new balanceBox();
     private static coinPayments paymentCoin = new coinPayments(coinBox, scanner);
     private static creditPayments paymentCredit = new creditPayments(creditBox, scanner);
+    private static songPlayer player = new songPlayer(queue);
     //payments paymentCredit = new creditPayments(creditBox, scanner);
 
     boolean STATE_payedWithCoins = false;
@@ -130,12 +131,49 @@ public class songList {
         songList.sort(Comparator.comparing(song -> song.get(1)));
     }
 
+    //  add a song to the queue helper
     public static void addSongToQueue(ArrayList<String> song) {
         queue.addToQueue(song);
     }
 
+    //  view songs in queue helper
     public static ArrayList<ArrayList<String>> viewSongQueue() {
         return queue.viewQueue();
+    }
+
+    //  check if song is playing helper
+    public static boolean isPlaying() {
+        return player.isPlaying();
+    }
+
+    //  check if song is paused helper
+    public static boolean isPaused() {
+        return player.isPaused();
+    }
+
+    //  play first song in queue helper
+    public static void playSong() {
+        player.playSong();
+    }
+
+    //  pause current song helper
+    public static void pauseSong() {
+        player.pauseSong();
+    }
+
+    //  resume song helper
+    public static void resumeSong() {
+        player.resumeSong();
+    }
+
+    //  skip ssong helper
+    public static void skipSong() {
+        queue.nextSong();
+    }
+
+    //  stop song helper
+    public static void stopSong() {
+        player.stopSong();
     }
 
     /**
@@ -151,7 +189,7 @@ public class songList {
 
         //purchaseQueue queue = new purchaseQueue();
 
-        songPlayer player = new songPlayer(queue);
+        //songPlayer player = new songPlayer(queue);
 
         while(true) {
             System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l), view song queue (queue or q), play songs (play or p) or exit (exit or e): ");
