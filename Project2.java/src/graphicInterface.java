@@ -511,7 +511,9 @@ public class graphicInterface {
             songQueuLabel.setText("Your song queue is empty");
 
         } else { // if queue not empty print out each song in queue (song name/ artist name)
-            for(ArrayList<String> song : songs) {
+            for (int i = 0; i < songs.size(); i++) {
+                final int index = i;
+                ArrayList<String> song = songs.get(i);
                 Label songName = new Label(song.get(0));
                 Label artistName = new Label(song.get(1));
 
@@ -520,6 +522,21 @@ public class graphicInterface {
                 
                 songName.setPrefWidth(110);
                 artistName.setPrefWidth(140);
+
+                moveSongToBackButton.setOnAction(e -> {
+                    if (songList.moveSongToBack(index)) {
+                        currentJukeboxQueue(stage);
+                    }
+                });
+
+                moveSongToFrontButton.setOnAction(e -> {
+                    if (songList.getTotalBalance() < 10) {
+                        haveBeenChargedForSkippingLabel.setText("Not enough money");
+
+                    } else if (songList.moveSongToFront(index)) {
+                        currentJukeboxQueue(stage);
+                    }
+                });
 
                 HBox songRow = new HBox(10);
                 songRow.setAlignment(Pos.CENTER);
@@ -533,6 +550,8 @@ public class graphicInterface {
             
         }
 
+
+
         backButton.setOnAction(e -> musicPlayerScreen(stage));
 
         VBox layout = new VBox(15);
@@ -540,7 +559,7 @@ public class graphicInterface {
 
         //  displays each item on screen
         layout.getChildren().addAll(
-            songsInQueue, songQueuLabel, enqueueSongToFrontLabel, songContainer, backButton
+            songsInQueue, songQueuLabel, enqueueSongToFrontLabel, songContainer, haveBeenChargedForSkippingLabel, backButton
         );
 
         Scene scene = new Scene(layout, 450, 500);

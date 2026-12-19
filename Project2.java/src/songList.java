@@ -176,6 +176,31 @@ public class songList {
         player.stopSong();
     }
 
+    //  move song to back helper
+    public static boolean moveSongToBack(int index) {
+        return queue.moveToBack(index);
+    }
+
+    //  move song to front helper
+    public static boolean moveSongToFront(int index) {
+        if (getTotalBalance() < 10) { //    10 cents to move song to front
+            return false;
+        }
+
+        if (!queue.moveToFront(index)) {
+            return false;
+        }
+
+        //  deduct funds starting with credit
+        int creditUsed = Math.min(creditBox.getBalance(), 10);
+        int coinsUsed = 10 - creditUsed;
+
+        creditBox.deductFunds(creditUsed);
+        coinBox.deductFunds(coinsUsed);
+
+        return true;
+    }
+
     /**
     ** Our UI menu allowing user to buy songs, add money (coins, credit), get song list, view song queue (can view queue or skip to next song), play songs, (play, pause, resume, stop, or skip songs), or exit menu
     */

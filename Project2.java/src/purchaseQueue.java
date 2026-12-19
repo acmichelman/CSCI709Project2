@@ -44,4 +44,38 @@ public class purchaseQueue {
     public ArrayList<ArrayList<String>> viewQueue() {
         return new ArrayList<>(songQueue);
     }
+
+    //  move song to back of queue
+    public boolean moveToBack(int index) {
+        ArrayList<ArrayList<String>> temp = new ArrayList<>(songQueue);
+
+        if (index <= 0 || index >= temp.size() - 1) {
+            return false;
+        }
+
+        ArrayList<String> song = temp.remove(index);
+        temp.add(song);
+
+        songQueue.clear();
+        songQueue.addAll(temp);
+
+        return true;
+    }
+
+    //  move song to front of queue
+    public boolean moveToFront(int index) {
+        ArrayList<ArrayList<String>> temp = new ArrayList<>(songQueue);
+
+        if (index <= 1 || index >= temp.size()) {
+            return false;
+        }
+
+        ArrayList<String> song = temp.remove(index);
+        temp.add(1, song);
+
+        songQueue.clear();
+        songQueue.addAll(temp);
+
+        return true;
+    }
 }
