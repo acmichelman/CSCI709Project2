@@ -541,9 +541,18 @@ public class graphicInterface {
                 HBox songRow = new HBox(10);
                 songRow.setAlignment(Pos.CENTER);
 
-                songRow.getChildren().addAll(
-                    songName, artistName, moveSongToBackButton, moveSongToFrontButton
-                );
+                songRow.getChildren().addAll(songName, artistName);
+                //  hide buttons for currently playing/ paused song
+                if (index == 0 && (songList.isPlaying() || songList.isPaused())) {
+                    Label playingLabel = new Label("Current Song");
+                    songRow.getChildren().add(playingLabel);
+
+                } else {
+                    songRow.getChildren().addAll(
+                        moveSongToBackButton, moveSongToFrontButton
+                    );
+                }
+                
 
                 songContainer.getChildren().add(songRow);
             } 
