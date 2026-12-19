@@ -14,11 +14,12 @@ public class songList {
     private static ArrayList<ArrayList<String>> songList = new ArrayList<>(); //   (Song details) 0 = title, 1 = artist, 2 = cost, 3 = local_file_name
     Deque<String> songQueue = new ArrayDeque<>(); //    song queue
 
+    private static purchaseQueue queue = new purchaseQueue();
     private static Scanner scanner = new Scanner(System.in);
     private static balanceBox coinBox = new balanceBox();
     private static balanceBox creditBox = new balanceBox();
     private static coinPayments paymentCoin = new coinPayments(coinBox, scanner);
-    private static creditPayments paymentCredit = new creditPayments(coinBox, scanner);
+    private static creditPayments paymentCredit = new creditPayments(creditBox, scanner);
     //payments paymentCredit = new creditPayments(creditBox, scanner);
 
     boolean STATE_payedWithCoins = false;
@@ -91,7 +92,7 @@ public class songList {
 
     //  getter for credit balanceBox
     public static int getCreditBalance() {
-        return paymentCredit.getBalance();
+        return creditBox.getBalance();
     }
 
     //  getter for both balanceBoxs
@@ -109,6 +110,16 @@ public class songList {
         return creditBox.deductFunds(cost);
     }
 
+    //  return coins helper
+    public static String returnCoins() {
+        return paymentCoin.returnFunds();
+    }
+
+    // return credit helper
+    public static String returnCredit() {
+        return paymentCredit.returnFunds();
+    }
+
     //  sort song list by song name
     public static void sortSongsByName() {
         songList.sort(Comparator.comparing(song -> song.get(0)));
@@ -117,6 +128,14 @@ public class songList {
     //  sort song list by artist
     public static void sortSongsByArtists() {
         songList.sort(Comparator.comparing(song -> song.get(1)));
+    }
+
+    public static void addSongToQueue(ArrayList<String> song) {
+        queue.addToQueue(song);
+    }
+
+    public static ArrayList<ArrayList<String>> viewSongQueue() {
+        return queue.viewQueue();
     }
 
     /**
@@ -130,7 +149,7 @@ public class songList {
 
 
 
-        purchaseQueue queue = new purchaseQueue();
+        //purchaseQueue queue = new purchaseQueue();
 
         songPlayer player = new songPlayer(queue);
 
@@ -163,7 +182,7 @@ public class songList {
                                 creditBox.deductFunds(creditBox.getBalance());
                                 coinBox.deductFunds(songCost);
                             }
-                            queue.addToQueue(songList.get(row).get(3)); //  Adds song to our queue
+                            queue.addToQueue(songList.get(row)); //  Adds song to our queue
                             
                         } else {
                             System.out.println("Not enough funds.");

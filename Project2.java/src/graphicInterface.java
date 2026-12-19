@@ -1,3 +1,4 @@
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -13,10 +14,15 @@ import javafx.stage.Stage;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import java.util.ArrayList;
+import java.util.Deque;
+
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 
 public class graphicInterface {
 
-    private static coinPayments paymentCoin;
+    
+    
 
     //  Inital start up of GUI
     public static void startScreen() {
@@ -42,9 +48,11 @@ public class graphicInterface {
         Button exit = new Button("Exit");
 
         // add button functionallity here
-        buySong.setOnAction(e -> buySongScreen(stage)); //  Buy song functionallity
-        addMoney.setOnAction(e -> addMoneyScreen(stage)); //    add money functionallity
-        exit.setOnAction(e -> {stage.close(); Platform.exit();});
+        buySong.setOnAction(e -> buySongScreen(stage)); //          Buy song functionallity
+        addMoney.setOnAction(e -> addMoneyScreen(stage)); //        add money functionallity
+        songQueue.setOnAction(e -> viewSongQueue(stage)); //        view song queue functionallity
+        playMusic.setOnAction(e -> musicPlayerScreen(stage)); //    play music functionallity
+        exit.setOnAction(e -> endScreen(stage));
 
         //  END button functionallity
 
@@ -60,9 +68,39 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    public static void endScreen(Stage stage) {
+        Label thankYouLabel = new Label("Thank you. Come again!");
+        Label creditReturnedLabel = new Label(songList.returnCredit());
+        Label coinsReturnedLabel = new Label("Coins returned:\n" + songList.returnCoins());
+        Label closingLabel = new Label("Closing in 5 seconds...");
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(10));
+
+        layout.getChildren().addAll(
+            thankYouLabel,
+            creditReturnedLabel,
+            coinsReturnedLabel,
+            closingLabel
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+
+        //  5 sec delay before close
+        PauseTransition pause = new PauseTransition(Duration.seconds(5));
+
+        pause.setOnFinished(e -> {
+            Platform.exit();
+        });
+
+        pause.play();
+    }
+
     //  is used so we can sort by song name and artist by refreshing method
     public static VBox displaySongs(Label balanceLable, Label boughtSongLabel) {
-
+        
 
         //  Dynamic placing of songs -------------------------
         //  Container for all songs
@@ -86,18 +124,16 @@ public class graphicInterface {
             buyButton.setOnAction(e -> {
                 
                 int songCost = Integer.parseInt(song.get(2));
-                if(songCost < songList.getTotalBalance()) {
-                    if(songList.getCoinBalance() < songCost && songList.getCreditBalance() >= songCost) { //    check if you have enough credit
-                        songList.duductCreditBalance(songCost);
+                if (songCost <= songList.getTotalBalance()) {
 
-                    } else if(songList.getCoinBalance() >= songCost && songList.getCreditBalance() < songCost) { // check if you have enough coins
-                        songList.duductCoinBalance(songCost);
+                    int creditPayment = Math.min(songCost, songList.getCreditBalance());
 
-                    } else { // first subtract from credit then coins
-                        songCost = songCost - songList.getCreditBalance();
-                        songList.duductCreditBalance(songList.getCreditBalance());
-                        songList.duductCoinBalance(songCost);
-                    }
+                    int coinPayment = songCost - creditPayment;
+
+                    songList.duductCreditBalance(creditPayment);
+                    songList.duductCoinBalance(coinPayment);
+
+                    songList.addSongToQueue(song);
 
                     boughtSongLabel.setText("You purchased " + song.get(0) + " for " + song.get(2) + " cents");
 
@@ -107,6 +143,7 @@ public class graphicInterface {
 
                 //  update the displayed balance
                 balanceLable.setText("Balance: " + songList.getTotalBalance() + " cents");
+
             });
             HBox songRow = new HBox(10);
             songRow.setAlignment(Pos.CENTER_LEFT);
@@ -195,7 +232,7 @@ public class graphicInterface {
             balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
         });
         dimeButton.setOnAction(e -> {
-            songList.insertCoin('n'); 
+            songList.insertCoin('d'); 
             balance.setText("Amount inserted: " + songList.getCoinBalance() + " cents");
         });
         quarterButton.setOnAction(e -> {
@@ -300,6 +337,89 @@ public class graphicInterface {
         //  add displays
         layout.getChildren().addAll(
             title, coins, credit, back
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    public static void viewSongQueue(Stage stage) {
+        Label songQueuLabel = new Label("");
+        ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
+
+        Button backButton = new Button("Back");
+
+        VBox songContainer = new VBox(10);
+
+        if(songs.isEmpty() ){ //    if queue is empty tell user it is
+            songQueuLabel = new Label("Your song queue is empty");
+
+        } else { // if queue not empty print out each song in queue (song name/ artist name)
+            for(ArrayList<String> song : songs) {
+                Label songName = new Label(song.get(0));
+                Label artistName = new Label(song.get(1));
+                
+                songName.setPrefWidth(110);
+                artistName.setPrefWidth(140);
+
+                HBox songRow = new HBox(10);
+                songRow.setAlignment(Pos.CENTER);
+
+                songRow.getChildren().addAll(
+                    songName, artistName
+                );
+
+                songContainer.getChildren().add(songRow);
+            } 
+            
+        }
+
+        backButton.setOnAction(e -> mainScreen(stage));
+        
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        //  add displays
+        layout.getChildren().addAll(
+            songQueuLabel, songContainer, backButton
+        );
+
+        Scene scene = new Scene(layout, 450, 500);
+        stage.setScene(scene);
+    }
+
+    public static void musicPlayerScreen(Stage stage) {
+        Label currentSongNameLabel = new Label();
+        Label currentArtistNamLabel = new Label();
+
+        Button stopButton = new Button("Skip");
+        Button pausePlayButton = new Button();
+        Button skipButton = new Button("Skip");
+        Button songQueueButton = new Button("Song Queue");
+        Button backButton = new Button("Back");
+
+        backButton.setOnAction(e -> mainScreen(stage));
+
+        if(songList.viewSongQueue().isEmpty()) {
+            currentSongNameLabel = new Label("No songs in queue");
+        }
+
+        currentSongNameLabel.setPrefWidth(110);
+        currentArtistNamLabel.setPrefWidth(140);
+
+        HBox stopPlayPauseNext = new HBox(10);
+        stopPlayPauseNext.setAlignment(Pos.CENTER);
+
+        stopPlayPauseNext.getChildren().addAll(
+            stopButton, pausePlayButton, skipButton
+        );
+
+        VBox layout = new VBox(15);
+        layout.setAlignment(Pos.CENTER);
+
+        //  add displays
+        layout.getChildren().addAll(
+            currentSongNameLabel, currentArtistNamLabel, stopPlayPauseNext, songQueueButton, backButton
         );
 
         Scene scene = new Scene(layout, 450, 500);

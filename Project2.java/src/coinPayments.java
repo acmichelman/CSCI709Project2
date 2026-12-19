@@ -6,7 +6,15 @@ public class coinPayments implements payments {
     private Scanner scanner;
     private int amount = 0; //  amount of money added or subtracted
                             // p,  n,  d,  q,  h,  g
-    private int[] changeSet = {0, 0, 0, 0, 0, 0}; //  Start with 0 of each coin 
+    private int[] changeSet = {20, 20, 10, 10, 5, 5}; //  Start with 0 of each coin 
+    private static final String[] coinNames = {
+        "Pennies",
+        "Nickels",
+        "Dimes",
+        "Quarters",
+        "Half Dollars",
+        "Dollar Coins"
+    };
 
     //  list of accepted characters
     public static final char[] acceptable_coin_chars = {
@@ -23,6 +31,7 @@ public class coinPayments implements payments {
         this.box = box;
         this.scanner = scanner;
     }
+
 
     /**
     ** goes through syring and adds total cash up
@@ -144,7 +153,7 @@ public class coinPayments implements payments {
             }
 
             if (coinsDispensed > 0) {
-                result += acceptable_coin_vals[i] + " cent coins: " + coinsDispensed + "\n";
+                result += coinsDispensed + " " + coinNames[i] + "\n";
             }
         }
 
