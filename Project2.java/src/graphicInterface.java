@@ -552,7 +552,6 @@ public class graphicInterface {
                         moveSongToBackButton, moveSongToFrontButton
                     );
                 }
-                
 
                 songContainer.getChildren().add(songRow);
             } 
