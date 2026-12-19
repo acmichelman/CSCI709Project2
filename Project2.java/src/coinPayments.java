@@ -6,7 +6,15 @@ public class coinPayments implements payments {
     private Scanner scanner;
     private int amount = 0; //  amount of money added or subtracted
                             // p,  n,  d,  q,  h,  g
-    private int[] changeSet = {0, 0, 0, 0, 0, 0}; //  Start with 0 of each coin 
+    private int[] changeSet = {20, 20, 10, 10, 5, 5}; //  Start with 0 of each coin 
+    private static final String[] coinNames = {
+        "Pennies",
+        "Nickels",
+        "Dimes",
+        "Quarters",
+        "Half Dollars",
+        "Dollar Coins"
+    };
 
     //  list of accepted characters
     public static final char[] acceptable_coin_chars = {
@@ -23,6 +31,7 @@ public class coinPayments implements payments {
         this.box = box;
         this.scanner = scanner;
     }
+
 
     /**
     ** goes through syring and adds total cash up
@@ -63,6 +72,16 @@ public class coinPayments implements payments {
     **@return total balance of money 
     */
     public int askForPaymentAmount() {
+        
+        return 0;
+    }
+   /** 
+    public int askForPaymentAmount() {
+        
+        return acceptCoin(coin);
+    }
+   
+    public int askForPaymentAmount() {
         int total = 0;
 
         System.out.println(
@@ -95,13 +114,21 @@ public class coinPayments implements payments {
 
         return total;
     }
-
+    */
     @Override
-    public int takePayment() { // Handle credit card payments
+    public int takePayment() { // Handle coin card payments
         int inserted = askForPaymentAmount();
 
         amount += inserted;
 
+        return box.addFunds(inserted);
+    }
+
+    public int takePayment(char coin) { // Handle coin card payments
+        int inserted = acceptCoin(coin);
+
+        amount += inserted;
+        
         return box.addFunds(inserted);
     }
 
@@ -126,7 +153,7 @@ public class coinPayments implements payments {
             }
 
             if (coinsDispensed > 0) {
-                result += acceptable_coin_vals[i] + " cent coins: " + coinsDispensed + "\n";
+                result += coinsDispensed + " " + coinNames[i] + "\n";
             }
         }
 

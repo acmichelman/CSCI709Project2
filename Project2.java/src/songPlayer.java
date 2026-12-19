@@ -31,7 +31,6 @@ public class songPlayer {
         mediaPlayer.setOnEndOfMedia(() -> {queue.nextSong(); playSong();});//   when song ends play next song in queue
  
         mediaPlayer.play();
-        
     }
 
     //  pause song
@@ -47,5 +46,15 @@ public class songPlayer {
     //  stop song
     public void stopSong() {
         mediaPlayer.stop();
+    }
+
+    //  check if song is playing
+    public boolean isPlaying() {
+        return mediaPlayer != null && mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING;
+    }
+
+    //  check if song is paused
+    public boolean isPaused() {
+        return mediaPlayer != null && mediaPlayer.getStatus() == MediaPlayer.Status.PAUSED;
     }
 }
