@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.io.PrintStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.URL;
 
 /**
  * Project B: Jukebox
@@ -42,20 +43,23 @@ public class songList {
      * @param cost cost of song
      * @param local_file_name song location from datafile.txt
      */
-    public static void insertData(String title, String artist, String cost, String local_file_name) {
+    public static void insertData(String title, String artist,String cost, String local_file_name) {
+
         ArrayList<String> songs = new ArrayList<>();
 
-        //  Convert the file location to URI
-        File file = new File(local_file_name);
-        URI uri = file.toURI();
+        URL songURL = songList.class.getResource("/" + local_file_name);
+
+        if (songURL == null) {
+            System.err.println("Song not found: " + local_file_name);
+            return;
+        }
 
         songs.add(title);
         songs.add(artist);
-        songs.add(cost); 
-        songs.add(uri.toString());
+        songs.add(cost);
+        songs.add(songURL.toExternalForm());
 
         songList.add(songs);
-
     }
 
     /**
@@ -286,7 +290,7 @@ public class songList {
     public static void initializeLogging() {
         try {
             PrintStream log = new PrintStream(
-                new FileOutputStream("src/log.txt", true), true
+                new FileOutputStream("log.txt", true), true
             );
 
             System.setOut(log);
