@@ -7,7 +7,18 @@ import java.util.Deque;
 import java.util.ArrayDeque;
 import javafx.application.Platform;
 import java.util.Comparator;
+import java.io.PrintStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.net.URL;
 
+/**
+ * Project B: Jukebox
+ * songList is our Main
+ * acts as our interface between most files, translating dataText into proper URL, and run from main
+ * @author Alexander Michelman
+ * @version 6.0
+ */
 
 public class songList {
 
@@ -21,40 +32,41 @@ public class songList {
     private static coinPayments paymentCoin = new coinPayments(coinBox, scanner);
     private static creditPayments paymentCredit = new creditPayments(creditBox, scanner);
     private static songPlayer player = new songPlayer(queue);
-    //payments paymentCredit = new creditPayments(creditBox, scanner);
 
     boolean STATE_payedWithCoins = false;
     boolean STATE_payedWithCredit = false;
-
-    //  
+ 
     /**
-    ** Small method to insert data into our 2d array songList 
-    **@param title of song
-    **@param song artist
-    **@param cost of song
-    **@param song location from datafile.txt
-    */
-    public static void insertData(String title, String artist, String cost, String local_file_name) {
+     * Small method to insert data into our 2d array songList
+     * @param title title of song
+     * @param artist song artist
+     * @param cost cost of song
+     * @param local_file_name song location from datafile.txt
+     */
+    public static void insertData(String title, String artist,String cost, String local_file_name) {
+
         ArrayList<String> songs = new ArrayList<>();
 
-        //  Convert the file location to URI
-        File file = new File(local_file_name);
-        URI uri = file.toURI();
+        URL songURL = songList.class.getResource("/" + local_file_name);
+
+        if (songURL == null) {
+            System.err.println("Song not found: " + local_file_name);
+            return;
+        }
 
         songs.add(title);
         songs.add(artist);
-        songs.add(cost); 
-        songs.add(uri.toString());
+        songs.add(cost);
+        songs.add(songURL.toExternalForm());
 
         songList.add(songs);
-
     }
 
     /**
-    ** converts file name (string) to URI format 
-    **@param index in arrayList to get string of file location
-    **@return string converted to URI format
-    */
+     * Converts file name (string) to URI format
+     * @param index index in arrayList to get string of file location
+     * @return file location converted to URI format
+     */
     public static URI getURI(int index) {
         String fileLocation = songList.get(index).get(3);
 
@@ -63,7 +75,9 @@ public class songList {
         return file.toURI();
     }   
 
-    //  TEST METHOD TO PRINT ALL SONGS/ DETAILS
+    /**
+     * Test method to print all songs and their details
+     */
     public static void printSongs() {
         for (int i = 0; i < songList.size(); i++) {
             System.out.println(songList.get(i));
@@ -71,266 +85,234 @@ public class songList {
         System.out.println("\n");
     }
 
-    //  song list getter
+    /**
+     * Song list getter
+     * @return ArrayList containing all songs and their details
+     */
     public static ArrayList<ArrayList<String>> getSongs() {
         return songList;
     }
 
-    //  insert coin getter
+    /**
+     * Inserts a coin into the coin payment system
+     * @param coin character representing the inserted coin
+     * @return value returned by the coin payment system
+     */
     public static int insertCoin(char coin) {
         return paymentCoin.takePayment(coin);
     }
 
-    //  insert credit getter
+    /**
+     * Adds credit to the credit payment system
+     * @param amount amount of credit being inserted in cents
+     * @return value returned by the credit payment system
+     */
     public static int insertCredit(int amount) {
         return paymentCredit.takePayment(amount);
     }
 
-    //  getter for coin balanceBox
+    /**
+     * Getter for coin balanceBox
+     * @return current coin balance in cents
+     */
     public static int getCoinBalance() {
         return coinBox.getBalance();
     }
 
-    //  getter for credit balanceBox
+    /**
+     * Getter for credit balanceBox
+     * @return current credit balance in cents
+     */
     public static int getCreditBalance() {
         return creditBox.getBalance();
     }
 
-    //  getter for both balanceBoxs
+    /**
+     * Getter for both balanceBoxes
+     * @return combined coin and credit balance in cents
+     */
     public static int getTotalBalance() {
         return coinBox.getBalance() + creditBox.getBalance();
     }
 
-    //  deduct coin funs helper
+    /**
+     * Helper method to deduct funds from the coin balance
+     * @param cost amount to deduct in cents
+     * @return value returned by the deductFunds method
+     */
     public static int duductCoinBalance(int cost) {
         return coinBox.deductFunds(cost);
     }
 
-    //  deduct coin funs helper
+    /**
+     * Helper method to deduct funds from the credit balance
+     * @param cost amount to deduct in cents
+     * @return value returned by the deductFunds method
+     */
     public static int duductCreditBalance(int cost) {
         return creditBox.deductFunds(cost);
     }
 
-    //  return coins helper
+    /**
+     * Helper method to return remaining coins to the user
+     * @return String describing the coins returned
+     */
     public static String returnCoins() {
         return paymentCoin.returnFunds();
     }
 
-    // return credit helper
+    /**
+     * Helper method to return remaining credit to the user
+     * @return String describing the credit returned
+     */
     public static String returnCredit() {
         return paymentCredit.returnFunds();
     }
 
-    //  sort song list by song name
+    /**
+     * Sorts the song list alphabetically by song name
+     */
     public static void sortSongsByName() {
         songList.sort(Comparator.comparing(song -> song.get(0)));
     }
 
-    //  sort song list by artist
+    /**
+     * Sorts the song list alphabetically by artist
+     */
     public static void sortSongsByArtists() {
         songList.sort(Comparator.comparing(song -> song.get(1)));
     }
 
-    //  add a song to the queue helper
+    /**
+     * Helper method to add a song to the queue
+     * @param song ArrayList containing the song's details
+     */
     public static void addSongToQueue(ArrayList<String> song) {
         queue.addToQueue(song);
     }
 
-    //  view songs in queue helper
+    /**
+     * Helper method to view all songs in the queue
+     * @return ArrayList containing the queued songs and their details
+     */
     public static ArrayList<ArrayList<String>> viewSongQueue() {
         return queue.viewQueue();
     }
 
-    //  check if song is playing helper
+    /**
+     * Helper method to check if a song is currently playing
+     * @return true if a song is playing, otherwise false
+     */
     public static boolean isPlaying() {
         return player.isPlaying();
     }
 
-    //  check if song is paused helper
+    /**
+     * Helper method to check if a song is currently paused
+     * @return true if a song is paused, otherwise false
+     */
     public static boolean isPaused() {
         return player.isPaused();
     }
 
-    //  play first song in queue helper
+    /**
+     * Helper method to play the first song in the queue
+     */
     public static void playSong() {
         player.playSong();
     }
 
-    //  pause current song helper
+    /**
+     * Helper method to pause the current song
+     */
     public static void pauseSong() {
         player.pauseSong();
     }
 
-    //  resume song helper
+    /**
+     * Helper method to resume the current song
+     */
     public static void resumeSong() {
         player.resumeSong();
     }
 
-    //  skip ssong helper
+    /**
+     * Helper method to remove the first ssong from the queue
+     */
     public static void skipSong() {
         queue.nextSong();
     }
 
-    //  stop song helper
+    /**
+     * Helper method to stop the current song
+     */
     public static void stopSong() {
         player.stopSong();
     }
 
     /**
-    ** Our UI menu allowing user to buy songs, add money (coins, credit), get song list, view song queue (can view queue or skip to next song), play songs, (play, pause, resume, stop, or skip songs), or exit menu
-    */
-    public static void menu() {
-        Scanner scanner = new Scanner(System.in);
+     * Helper method to move a song to the back of the queue
+     * @param index index of the song in the queue
+     * @return true if the song was successfully moved, otherwise false
+     */
+    public static boolean moveSongToBack(int index) {
+        return queue.moveToBack(index);
+    }
 
-        //balanceBox coinBox = new balanceBox();
-        //balanceBox creditBox = new balanceBox();
+    /**
+     * Helper method to move a song to the front of the queue
+     * Requires a payment of 10 cents, starting with credit funds.
+     * @param index index of the song in the queue
+     * @return true if the song was successfully moved, otherwise false
+     */
+    public static boolean moveSongToFront(int index) {
+        if (getTotalBalance() < 10) { //    10 cents to move song to front
+            return false;
+        }
 
+        if (!queue.moveToFront(index)) {
+            return false;
+        }
 
+        //  deduct funds starting with credit
+        int creditUsed = Math.min(creditBox.getBalance(), 10);
+        int coinsUsed = 10 - creditUsed;
 
-        //purchaseQueue queue = new purchaseQueue();
+        creditBox.deductFunds(creditUsed);
+        coinBox.deductFunds(coinsUsed);
 
-        //songPlayer player = new songPlayer(queue);
+        return true;
+    }
 
-        while(true) {
-            System.out.println("Would you like to buy a song (song or s), add money (add or a), get song list (list or l), view song queue (queue or q), play songs (play or p) or exit (exit or e): ");
-            String menuChoice = scanner.nextLine().trim().toLowerCase();
+    /**
+     * Redirects console output to a log file.
+     */
+    public static void initializeLogging() {
+        try {
+            PrintStream log = new PrintStream(
+                new FileOutputStream("log.txt", true), true
+            );
 
-            if(menuChoice.equals("song")  || menuChoice.equals("s")) { //  SONG PICKER OPTION
-                System.out.println("Whats the name of the song you would like to buy: ");
-                String songChoice = scanner.nextLine().trim();
-                
-                for(int row = 0; row < songList.size(); row++) {
-                    //  Checks if song name entered by user is in songList (case sensitive)
-                    if(songList.get(row).get(0).equals(songChoice)) {
-                        int songCost = Integer.valueOf(songList.get(row).get(2));
+            System.setOut(log);
+            System.setErr(log);
 
-                        if(songCost < coinBox.getBalance() + creditBox.getBalance()) { //   song cost < your total balance
-                            if(coinBox.getBalance() < songCost && creditBox.getBalance() >= songCost) { //  Theres enough credit funds
-                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
-                                creditBox.deductFunds(songCost);
-
-
-                            } else if(coinBox.getBalance() >= songCost && creditBox.getBalance() < songCost) { //   Theres enough coin funds
-                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
-                                coinBox.deductFunds(songCost);
-
-                            } else { // Must deduct from coins and credit. Starting with credit
-                                System.out.println("You paid " + songCost + " for " + songChoice + " by " + songList.get(row).get(1));
-                                songCost = songCost - creditBox.getBalance();
-                                creditBox.deductFunds(creditBox.getBalance());
-                                coinBox.deductFunds(songCost);
-                            }
-                            queue.addToQueue(songList.get(row)); //  Adds song to our queue
-                            
-                        } else {
-                            System.out.println("Not enough funds.");
-                        }
-                        
-                    } 
-                    
-                }
-
-            } else if(menuChoice.equals("add")  || menuChoice.equals("a")) { // MONEY ADDER OPTION
-
-                while(true) {
-                    System.out.println("Would you like to use Coins or Credit?");
-                    String paymentChoice = scanner.nextLine().trim().toLowerCase();
-                    
-
-                    if(paymentChoice.equals("coins")) { //  COINS
-                        paymentCoin.takePayment();
-                        break;
-
-                    } else if (paymentChoice.equals("credit")) { // CREDIT
-                        paymentCredit.takePayment();
-                        break;
-
-                    } else { // EDGE CASE
-                        System.out.println("Please enter a valid choice: Either Coins or Credit");
-                    }
-                    break;
-                }
-
-            } else if (menuChoice.equals("list") || menuChoice.equals("l")) {
-                printSongs();
-
-
-                // view queue of songs
-            } else if (menuChoice.equals("queue") || menuChoice.equals("q")) {
-                System.out.println("Do you wish to view queue (view) or skip to the sext song (next)");
-                while(true) {
-                    String queueChoice = scanner.nextLine().trim().toLowerCase();
-                    if(queueChoice.equals("view")){
-                        queue.printQueue();
-                        break;
-                    } else if (queueChoice.equals("next")) {
-                        queue.nextSong();
-                        break;
-                    } else {
-                        System.out.println("Invalid responce. Please enter View or Next");
-                    }
-                    
-                }
-
-                //  Play songs audiobally 
-            } else if (menuChoice.equals("play") || menuChoice.equals("p")) {
-                System.out.println("Would you like to 'play', 'pause', 'resume', 'stop', or 'skip'");
-                while(true) {
-                    String playBackChoice = scanner.nextLine().trim().toLowerCase();
-                    if(playBackChoice.equals("play")) {
-                        player.playSong();
-                        break;
-                    } else if(playBackChoice.equals("pause")) {
-
-                        break;
-                    } else if(playBackChoice.equals("resume")) {
-
-                        break;
-                    } else if(playBackChoice.equals("stop")) {
-
-                        break;
-                    } else if(playBackChoice.equals("stop")) {
-
-                        break;
-                    } else if(playBackChoice.equals("skip")) {
-
-                        break;
-                    } else {
-                        System.out.println("Invalid responce please enter 'play', 'pause', 'resume', 'stop', or 'skip'");
-                    }
-                }
-
-
-            } else if(menuChoice.equals("exit") || menuChoice.equals("e")) { // QUIT PROGRAM OPTION
-                //  Return remaining coins and credit not used
-                if (creditBox.getBalance() > 0) {
-                    System.out.println(paymentCredit.returnFunds());
-                }
-
-                if (coinBox.getBalance() > 0) {
-                    System.out.println(paymentCoin.returnFunds());
-                }
-
-                System.out.println("Thank you. Come again!");
-                player.stopSong();
-                Platform.exit();
-                break;
-
-            } else {    //  EDGE CASE
-                System.out.println("Please enter a valid choice: Either Song, Add, list, Queue, Play or Exit");
-            }
-
-            //  This will get remaining coins, credit amounts
-            System.out.println("\n");
-            System.out.println("Coin balance: " + coinBox.getBalance());
-            System.out.println("Credit balance: " + creditBox.getBalance());
-            System.out.println("Total balance: " + (coinBox.getBalance() + creditBox.getBalance()));
+        } catch (IOException e) {
+            System.err.println("Unable to create log file.");
         }
     }
 
     
+
+    /**
+     * Main method of the jukebox program
+     * Reads song data from datafile.txt, inserts the songs into
+     * songList, and starts the JavaFX graphical interface.
+     * @param args command line arguments
+     * @throws Exception if an exception occurs during program execution
+     */
     public static void main(String[] args) throws Exception {
-        //Platform.startup(() -> {}); //  initalizing javaFX
+        initializeLogging(); // puts any text from terminal in a txt folder
+        
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Working directory: " + System.getProperty("user.dir"));
@@ -361,9 +343,6 @@ public class songList {
 
         printSongs();
         Platform.startup(() -> {graphicInterface.startScreen();});
-        menu();
-
-        
         
         scanner.close();
     }

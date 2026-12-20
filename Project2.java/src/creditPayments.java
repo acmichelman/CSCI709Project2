@@ -1,5 +1,11 @@
 import java.util.Scanner;
 
+/**
+ * Project B: Jukebox
+ * Handles credit payments, manages the credit balance, and returns remaining funds
+ * @author Alexander Michelman
+ */
+
 public class creditPayments implements payments {
 
     private balanceBox box;
@@ -52,6 +58,11 @@ public class creditPayments implements payments {
         return box.addFunds(amount);
     }
 
+    /**   
+    ** adds payment to total amount (For javaFX implementation)
+    ** @see payments#takePayment()
+    ** @return payments added
+    */
     public int takePayment(int insertedAmount) {
         // Handle credit card payments
         amount += insertedAmount;

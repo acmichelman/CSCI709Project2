@@ -1,4 +1,9 @@
 public class balanceBox {
+    /**
+     * Project B: Jukebox
+     * Stores and manages the balance for coin or credit payments
+     * @author Alexander Michelman
+     */
     public int balance = 0; 
 
     /**
