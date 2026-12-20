@@ -7,6 +7,9 @@ import java.util.Deque;
 import java.util.ArrayDeque;
 import javafx.application.Platform;
 import java.util.Comparator;
+import java.io.PrintStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 /**
  * Project B: Jukebox
@@ -277,6 +280,23 @@ public class songList {
         return true;
     }
 
+    /**
+     * Redirects console output to a log file.
+     */
+    public static void initializeLogging() {
+        try {
+            PrintStream log = new PrintStream(
+                new FileOutputStream("src/log.txt", true), true
+            );
+
+            System.setOut(log);
+            System.setErr(log);
+
+        } catch (IOException e) {
+            System.err.println("Unable to create log file.");
+        }
+    }
+
     
 
     /**
@@ -287,6 +307,8 @@ public class songList {
      * @throws Exception if an exception occurs during program execution
      */
     public static void main(String[] args) throws Exception {
+        initializeLogging(); // puts any text from terminal in a txt folder
+        
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Working directory: " + System.getProperty("user.dir"));

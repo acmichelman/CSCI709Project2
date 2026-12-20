@@ -1,0 +1,12 @@
+Working directory: C:\dev\hunterJAVA\CSCI709Project2\Project2.java
+[The25thHour, LudandSchlattsMusicalEmporium, 20, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/The-25th-Hour.mp3]
+[10AM, LudandSchlattsMusicalEmporium, 25, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/10AM.mp3]
+[Gymnopedie, PhilipMilman, 30, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/Gymnopedie.mp3]
+[Financial-Obligations, LudandSchlattsMusicalEmporium, 15, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/Financial-Obligations.mp3]
+[RideoftheValkyries, PhilipMilman, 20, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/Ride-of-the-Valkyries.mp3]
+[WeShopSong, LudandSchlattsMusicalEmporium, 35, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/We-Shop-Song.mp3]
+
+
+Adding coins
+[WeShopSong, LudandSchlattsMusicalEmporium, 35, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/We-Shop-Song.mp3]
+[RideoftheValkyries, PhilipMilman, 20, file:/C:/dev/hunterJAVA/CSCI709Project2/Project2.java/musicFolder/Ride-of-the-Valkyries.mp3]

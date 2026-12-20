@@ -1,6 +1,6 @@
-The 25th Hour, Lud and Schlatts Musical Emporium, 20, Project2.java/musicFolder/The-25th-Hour.mp3
-10 AM, Lud and Schlatts Musical Emporium, 25, Project2.java/musicFolder/10AM.mp3
-Gymnopedie, Philip Milman, 30, Project2.java/musicFolder/Gymnopedie.mp3
-Financial-Obligations, Lud and Schlatts Musical Emporium, 15, Project2.java/musicFolder/Financial-Obligations.mp3
-Ride of the Valkyries, Philip Milman, 20, Project2.java/musicFolder/Ride-of-the-Valkyries.mp3
-We Shop Song, Lud and Schlatts Musical Emporium, 35, Project2.java/musicFolder/We-Shop-Song.mp3
+The 25th Hour, Lud and Schlatts Musical Emporium, 20, musicFolder/The-25th-Hour.mp3
+10 AM, Lud and Schlatts Musical Emporium, 25, musicFolder/10AM.mp3
+Gymnopedie, Philip Milman, 30, musicFolder/Gymnopedie.mp3
+Financial-Obligations, Lud and Schlatts Musical Emporium, 15, musicFolder/Financial-Obligations.mp3
+Ride of the Valkyries, Philip Milman, 20, musicFolder/Ride-of-the-Valkyries.mp3
+We Shop Song, Lud and Schlatts Musical Emporium, 35, musicFolder/We-Shop-Song.mp3
