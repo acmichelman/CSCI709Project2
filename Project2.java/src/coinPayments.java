@@ -1,5 +1,9 @@
 import java.util.Scanner;
-
+/**
+ * Project B: Jukebox
+ * Handles coin payments, stores coins in the machine, and dispenses change
+ * @author Alexander Michelman
+ */ 
 public class coinPayments implements payments {
 
     private balanceBox box;
@@ -75,45 +79,10 @@ public class coinPayments implements payments {
         
         return 0;
     }
-   /** 
-    public int askForPaymentAmount() {
-        
-        return acceptCoin(coin);
-    }
-   
-    public int askForPaymentAmount() {
-        int total = 0;
-
-        System.out.println(
-            "Please enter coins and enter 'exit' or 'e' when finished.\n" +
-            "'p' - Penny\n" +
-            "'n' - Nickel\n" +
-            "'d' - Dime\n" +
-            "'q' - Quarter\n" +
-            "'h' - Half-dollar\n" +
-            "'g' - Golden dollar coin"
-        );
-
-        while (true) {
-            String input = scanner.nextLine().trim().toLowerCase();
-
-            if (input.equals("exit") || input.equals("e")) {
-                break;
-            }
-
-            if (input.length() == 1) {
-                total += acceptCoin(input.charAt(0));
-
-                System.out.println("Amount inserted: " + total + " cents");
-            } else {
-                System.out.println("Please enter valid coins.\n" +
-                                        "'p' - Penny, 'n' - Nickel, 'd' - Dime, 'q' - Quarter, " +
-                                        "'h' - Half-dollar, 'g' - Golden dollar coin are acceptable inputs.");
-            }
-        }
-
-        return total;
-    }
+   /**   
+    ** adds payment to total amount
+    ** @see payments#takePayment()
+    ** @return payments added
     */
     @Override
     public int takePayment() { // Handle coin card payments
@@ -124,6 +93,11 @@ public class coinPayments implements payments {
         return box.addFunds(inserted);
     }
 
+       /**   
+    ** adds payment to total amount (To work with JavaFX)
+    ** @see payments#takePayment()
+    ** @return payments added
+    */
     public int takePayment(char coin) { // Handle coin card payments
         int inserted = acceptCoin(coin);
 

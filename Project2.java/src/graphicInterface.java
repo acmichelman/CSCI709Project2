@@ -15,12 +15,20 @@ import java.util.ArrayList;
 
 import javafx.util.Duration;
 
+/**
+ * Project B: Jukebox
+ * Handles the graphical user interface for the jukebox using JavaFX.
+ * Displays the main menu, payment screens, song list, song queue,
+ * and music player controls.
+ * @author Alexander Michelman
+ */
+
 public class graphicInterface {
 
     
-    
-
-    //  Inital start up of GUI
+    /**
+     * Initializes the GUI, creates the main stage, and displays the main menu
+     */
     public static void startScreen() {
         
         Stage stage = new Stage();
@@ -32,7 +40,10 @@ public class graphicInterface {
         stage.show();
     }
 
-    //  Displays main menu giving options to traverse to, Song buyer, Money adder
+    /**
+     * Displays main menu giving options to traverse to, Song buyer, Money adder, Song queuer, music player and exit
+     * @param stage current stage of the jukebox
+     */
     public static void mainScreen(Stage stage) {
         Label title = new Label("Jukebox");
         Label balance = new Label("Current Money: " + songList.getTotalBalance());
@@ -64,6 +75,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    /**
+     * Returns the remaining credit and coins to the user and display the closing screen for five seconds before exiting the program
+     * @param stage current stage of the jukebox
+     */
     public static void endScreen(Stage stage) {
         Label thankYouLabel = new Label("Thank you. Come again!");
         Label creditReturnedLabel = new Label(songList.returnCredit());
@@ -84,7 +99,7 @@ public class graphicInterface {
         Scene scene = new Scene(layout, 450, 500);
         stage.setScene(scene);
 
-        //  5 sec delay before close
+        //  5 sec delay before close 
         PauseTransition pause = new PauseTransition(Duration.seconds(5));
 
         pause.setOnFinished(e -> {
@@ -94,10 +109,14 @@ public class graphicInterface {
         pause.play();
     }
 
-    //  is used so we can sort by song name and artist by refreshing method
-    public static VBox displaySongs(Label balanceLable, Label boughtSongLabel) {
-        
 
+    /**
+     * Creates the list of songs with their details and Buy buttons. Can be called again to refresh the list after sorting. purchas a song deducts funds starting with credit and adds the song to the queue
+     * @param balanceLable label displaying the current balance
+     * @param boughtSongLabel label displaying the result of a purchase
+     * @return VBox containing the list of songs and Buy buttons
+     */
+    public static VBox displaySongs(Label balanceLable, Label boughtSongLabel) {
         //  Dynamic placing of songs -------------------------
         //  Container for all songs
         VBox songContainer = new VBox(10);
@@ -155,9 +174,12 @@ public class graphicInterface {
         return songContainer;
 
         //  END Dynamic placing of songs -------------------------
-        
     }
 
+    /**
+     * Displays the available songs, current balance, and options to purchase songs or sort them by song name or artist
+     * @param stage current stage of the jukebox
+     */
     public static void buySongScreen(Stage stage) {
         Label whichSongToBuyLabel = new Label("Which song would you like to buy");
         Label balanceLable = new Label("Balance: " + songList.getTotalBalance() + " cents");
@@ -207,6 +229,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    /**
+     * Displays the coin payment screen/ allow the user to insert coins and view there updated coin balance
+     * @param stage current stage of the jukebox
+     */
     public static void addCoins(Stage stage) {
         Label title = new Label("Please enter coins");
         Label balance = new Label("Amount inserted: " + songList.getCoinBalance() + " cents");
@@ -256,6 +282,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    /**
+     * Displays the credit payment screen and allows the user to enter an amount in cents and view their updated credit balance after
+     * @param stage current stage of the jukebox
+     */
     public static void addCredit(Stage stage) {
         Label title = new Label("How much money would you like to enter Via credit");
         Label balance = new Label("Current amount: " + songList.getCreditBalance() + " cents");
@@ -303,7 +333,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
-
+    /**
+     * displays the payment method selection screen allowing the user to choose between adding coins or credit 
+     * @param stage current stage of the jukebox
+     */
     public static void addMoneyScreen(Stage stage) {
         Label title = new Label("Select Payment Method");
 
@@ -339,6 +372,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    /**
+     * Displays the song names and artists of all songs in the queue. Displays "Your song queue is empty" if the queue is empty
+     * @param stage current stage of the jukebox
+     */
     public static void viewSongQueue(Stage stage) {
         Label songQueuLabel = new Label("");
         ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
@@ -384,7 +421,11 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
-    //  refreshes song/ artist title on song player screen when skipping/ stopping/ 
+    /**
+     * Refreshes the song name and artist labels using the first song in the queue. Displays a message and clears the artist label if skipping to end or stopping
+     * @param songName label displaying the current song name
+     * @param artistName label displaying the current artist name
+     */
     public static void refreshCurrentSong(Label songName, Label artistName) {
         ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
 
@@ -397,6 +438,11 @@ public class graphicInterface {
         }
     }
 
+    /**
+     * Displays the music player screen with the current song and artist. Allows the user to play, pause, resume, stop, or skip songs
+     * and navigate to the song queue.
+     * @param stage current stage of the jukebox
+     */
     public static void musicPlayerScreen(Stage stage) {
         ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
 
@@ -491,6 +537,10 @@ public class graphicInterface {
         stage.setScene(scene);
     }
 
+    /**
+     * Displays the current song queue and allows the user to move songs to the back of the queue or forward for 10 cents (only moving to front is 10 cents). hides the move buttons for the currently playing or paused song
+     * @param stage current stage of the jukebox
+     */
     public static void currentJukeboxQueue(Stage stage) {
         ArrayList<ArrayList<String>> songs = songList.viewSongQueue();
 
@@ -553,8 +603,6 @@ public class graphicInterface {
             } 
             
         }
-
-
 
         backButton.setOnAction(e -> musicPlayerScreen(stage));
 
